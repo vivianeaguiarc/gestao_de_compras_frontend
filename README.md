@@ -6,30 +6,48 @@ A API fica no repositório [gestao_de_compras_api](https://github.com/vivianeagu
 
 ## Situação do projeto
 
-Em desenvolvimento. A base técnica está pronta; as telas ainda serão implementadas.
+Em desenvolvimento. Já existem o layout responsivo com navegação, o login, a troca obrigatória de senha no primeiro acesso, a proteção das telas e o logout. As telas de negócio ainda serão implementadas.
 
 ## Tecnologias
 
 | Em uso                      | Planejadas         |
 | --------------------------- | ------------------ |
-| Next.js, React e TypeScript | shadcn/ui          |
-| Tailwind CSS                | Recharts           |
-| Vitest e Testing Library    | Leitura de QR Code |
+| Next.js, React e TypeScript | Recharts           |
+| Tailwind CSS e shadcn/ui    | Leitura de QR Code |
+| Vitest e Testing Library    |                    |
 | ESLint e Prettier           |                    |
 | Husky, lint-staged e CI     |                    |
 
 ## Como executar
 
-Pré-requisitos: [Node.js](https://nodejs.org/) 26 ou superior e Git.
+Pré-requisitos: [Node.js](https://nodejs.org/) 26 ou superior, Git e a [API](https://github.com/vivianeaguiarc/gestao_de_compras_api) rodando localmente.
 
 ```bash
 git clone https://github.com/vivianeaguiarc/gestao_de_compras_frontend.git
 cd gestao_de_compras_frontend
 npm ci
+cp .env.example .env.local   # no PowerShell: Copy-Item .env.example .env.local
 npm run dev
 ```
 
 Acesse <http://localhost:3001>. A porta 3001 evita conflito com a API, que usa a 3000.
+
+### Configuração
+
+| Variável              | Função                              | Exemplo                 |
+| --------------------- | ----------------------------------- | ----------------------- |
+| `NEXT_PUBLIC_API_URL` | Endereço da API, sem barra no final | `http://localhost:3000` |
+
+Variáveis com o prefixo `NEXT_PUBLIC_` vão para o navegador: nunca coloque segredos nelas.
+
+Para o navegador conseguir chamar a API, o `.env` da API precisa liberar esta origem: `CORS_ORIGINS=http://localhost:3001`.
+
+## Como funciona a autenticação
+
+- A sessão é um cookie `HttpOnly` criado pela API. O frontend não lê nem guarda o token: as chamadas usam `credentials: 'include'` e o navegador envia o cookie.
+- Ao abrir uma tela do sistema, o frontend consulta `GET /auth/me`. Sem sessão, vai para `/login`; com troca de senha pendente, para `/trocar-senha`.
+- Se a sessão expirar durante o uso, qualquer chamada que receber esse erro leva de volta ao login.
+- Esconder telas é só conveniência: quem protege os dados é a API.
 
 ## Scripts
 
@@ -48,13 +66,24 @@ Acesse <http://localhost:3001>. A porta 3001 evita conflito com a API, que usa a
 ## Estrutura
 
 ```text
-├── .github/workflows/   # CI
-├── .husky/              # Hooks do Git
+├── .github/workflows/      # CI
+├── .husky/                 # Hooks do Git
 ├── src/
-│   └── app/             # Páginas (App Router do Next.js)
-├── vitest.config.mts    # Configuração dos testes
-└── next.config.ts       # Configuração do Next.js
+│   ├── app/                # Rotas (App Router do Next.js)
+│   │   ├── (app)/          # Telas do sistema: exigem sessão, com menu
+│   │   └── (auth)/         # Login e troca de senha, sem menu
+│   ├── components/
+│   │   ├── auth/           # Formulários, sessão e logout
+│   │   ├── layout/         # Cabeçalho, navegação e estrutura das telas
+│   │   └── ui/             # Componentes do shadcn/ui
+│   ├── lib/                # Utilitários
+│   └── services/           # Chamadas à API (fetch)
+├── components.json         # Configuração do shadcn/ui
+├── vitest.config.mts       # Configuração dos testes
+└── next.config.ts          # Configuração do Next.js
 ```
+
+Pastas entre parênteses são _route groups_: organizam as rotas e os layouts sem entrar na URL.
 
 ## Contribuição
 

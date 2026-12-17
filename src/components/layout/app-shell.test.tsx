@@ -8,6 +8,11 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/',
 }));
 
+// O menu do usuário depende da sessão e tem os próprios testes.
+vi.mock('@/components/auth/user-menu', () => ({
+  UserMenu: () => null,
+}));
+
 describe('AppShell', () => {
   it('mostra o nome do sistema e o conteúdo da página', () => {
     render(<AppShell>conteúdo da página</AppShell>);
