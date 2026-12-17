@@ -1,8 +1,8 @@
 export default function Home() {
   return (
-    <main>
-      <h1>Gestão de Compras</h1>
-      <p>Em construção.</p>
-    </main>
+    <section className="flex flex-col gap-2">
+      <h1 className="font-heading text-2xl font-semibold">Início</h1>
+      <p className="text-muted-foreground">Em construção.</p>
+    </section>
   );
 }
