@@ -23,7 +23,7 @@ A importação acima depende de as duas pastas estarem lado a lado, como em `C:\
 - No PowerShell, a pessoa desenvolvedora executa os scripts como `npm.cmd run ...`.
 - Desenvolver em branches curtas, integradas por Pull Request, com Conventional Commits e commits assinados.
 - Pedir aprovação antes de cada commit, mostrando a lista exata de arquivos, e antes de cada envio ao GitHub.
-- Em todo PR, entregar o link, o título e a descrição prontos para colar, em português e detalhados.
+- Criar os PRs direto no GitHub com o `gh`, com título e descrição detalhados em português; no chat, informar só o link e o resultado do CI.
 - A `main` não tem regra de proteção no GitHub, por decisão da pessoa desenvolvedora; não sugerir criá-la. Conferir o CI antes do merge.
 - Não aprovar scripts de instalação de dependências automaticamente; revisar cada um em `allowScripts`.
 - Antes de concluir uma etapa, rodar lint, verificação de formatação, verificação de tipos, testes e build.
