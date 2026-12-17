@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { UserMenu } from '@/components/auth/user-menu';
+
 import { MainNav } from './main-nav';
 import { MobileNav } from './mobile-nav';
 
@@ -16,6 +18,7 @@ export function AppShell({ children }: AppShellProps) {
         <Link href="/" className="font-heading text-base font-semibold">
           Gestão de Compras
         </Link>
+        <UserMenu />
       </header>
 
       <div className="flex flex-1">

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, apiRequest } from './api-client';
+import { ApiError, apiRequest, onAuthError } from './api-client';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -110,5 +110,52 @@ describe('apiRequest', () => {
       'NEXT_PUBLIC_API_URL não está definida',
     );
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('onAuthError', () => {
+  function errorResponse(status: number, code: string) {
+    return jsonResponse(status, { error: { code, message: 'mensagem' } });
+  }
+
+  it('avisa os inscritos quando a sessão não permite continuar', async () => {
+    const handler = vi.fn();
+    const unsubscribe = onAuthError(handler);
+    fetchMock
+      .mockResolvedValueOnce(errorResponse(401, 'UNAUTHENTICATED'))
+      .mockResolvedValueOnce(errorResponse(403, 'PASSWORD_CHANGE_REQUIRED'));
+
+    await apiRequest('/users').catch(() => {});
+    await apiRequest('/users').catch(() => {});
+
+    expect(handler).toHaveBeenCalledTimes(2);
+    expect(handler.mock.calls[0]?.[0]).toMatchObject({
+      code: 'UNAUTHENTICATED',
+    });
+    expect(handler.mock.calls[1]?.[0]).toMatchObject({
+      code: 'PASSWORD_CHANGE_REQUIRED',
+    });
+    unsubscribe();
+  });
+
+  it('não avisa em outros erros, como senha errada no login', async () => {
+    const handler = vi.fn();
+    const unsubscribe = onAuthError(handler);
+    fetchMock.mockResolvedValue(errorResponse(401, 'INVALID_CREDENTIALS'));
+
+    await apiRequest('/auth/login').catch(() => {});
+
+    expect(handler).not.toHaveBeenCalled();
+    unsubscribe();
+  });
+
+  it('para de avisar depois de cancelar a inscrição', async () => {
+    const handler = vi.fn();
+    onAuthError(handler)();
+    fetchMock.mockResolvedValue(errorResponse(401, 'UNAUTHENTICATED'));
+
+    await apiRequest('/users').catch(() => {});
+
+    expect(handler).not.toHaveBeenCalled();
   });
 });

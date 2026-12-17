@@ -44,3 +44,6 @@ next-env.d.ts
 # Cópia local dos documentos da API, só para consulta: a versão oficial fica no
 # repositório gestao_de_compras_api
 /docs/
+
+# Gerado e recriado pelo next dev; o contexto do projeto fica no CLAUDE.md
+/AGENTS.md

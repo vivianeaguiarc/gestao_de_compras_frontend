@@ -112,6 +112,21 @@ describe('ChangePasswordForm', () => {
     );
   });
 
+  it('volta ao login quando não há sessão', async () => {
+    changePasswordMock.mockRejectedValue(
+      new ApiError(401, 'UNAUTHENTICATED', 'Sessão inválida ou expirada.'),
+    );
+    render(<ChangePasswordForm />);
+
+    fillAndSubmit(
+      'senha-inicial',
+      'uma frase bem longa',
+      'uma frase bem longa',
+    );
+
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
+  });
+
   it('mostra uma mensagem geral para erros que não são de um campo', async () => {
     changePasswordMock.mockRejectedValue(
       new ApiError(429, 'TOO_MANY_REQUESTS', 'Muitas tentativas. Aguarde.'),

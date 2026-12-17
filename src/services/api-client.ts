@@ -32,6 +32,26 @@ type ErrorResponse = {
   error: { code: string; message: string; details?: ErrorDetail[] };
 };
 
+// Erros que significam "a sessão não permite continuar": sessão expirada ou
+// troca de senha pendente. Quem cuida da sessão (SessionProvider) se inscreve
+// aqui para redirecionar, e as telas não precisam tratar esses casos.
+const AUTH_ERROR_CODES = new Set([
+  'UNAUTHENTICATED',
+  'PASSWORD_CHANGE_REQUIRED',
+]);
+
+type AuthErrorHandler = (error: ApiError) => void;
+
+const authErrorHandlers = new Set<AuthErrorHandler>();
+
+// Devolve a função que cancela a inscrição.
+export function onAuthError(handler: AuthErrorHandler): () => void {
+  authErrorHandlers.add(handler);
+  return () => {
+    authErrorHandlers.delete(handler);
+  };
+}
+
 function getApiUrl(): string {
   // O Next.js troca este valor no build; por isso o nome precisa vir escrito
   // por extenso, e não montado numa variável.
@@ -99,7 +119,13 @@ export async function apiRequest<T>(
   if (!response.ok) {
     if (isErrorResponse(data)) {
       const { code, message, details } = data.error;
-      throw new ApiError(response.status, code, message, details);
+      const error = new ApiError(response.status, code, message, details);
+
+      if (AUTH_ERROR_CODES.has(code)) {
+        authErrorHandlers.forEach((handler) => handler(error));
+      }
+
+      throw error;
     }
 
     throw new ApiError(

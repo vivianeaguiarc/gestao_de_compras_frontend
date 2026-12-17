@@ -28,6 +28,12 @@ export function ChangePasswordForm() {
   // Coloca cada erro da API embaixo do campo certo; o que não for de um
   // campo vai para a mensagem geral.
   function showApiError(err: ApiError) {
+    // Sem sessão (expirou ou a página foi aberta sem login): volta ao login.
+    if (err.status === 401) {
+      router.replace('/login');
+      return;
+    }
+
     if (err.code === 'INVALID_CURRENT_PASSWORD') {
       setFieldErrors({ currentPassword: err.message });
       return;
