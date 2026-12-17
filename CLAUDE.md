@@ -30,11 +30,18 @@ A importação acima depende de as duas pastas estarem lado a lado, como em `C:\
 
 ## Estado do projeto
 
-Retrato de 17/12/2026: projeto Next.js 16.5 criado, com ESLint, Prettier, Husky, lint-staged, validação de commits, Vitest e CI. Ainda não há telas nem integração com a API.
+Retrato de 17/12/2026: projeto Next.js 16.5 criado, com ESLint, Prettier, Husky, lint-staged, validação de commits, Vitest e CI. shadcn/ui (Radix, preset Nova) e layout responsivo com navegação prontos. A camada `src/services/` existe (`apiRequest` e `ApiError` em `api-client.ts`; login, sessão, troca de senha e logout em `auth.service.ts`); as telas de autenticação ainda não.
+
+Decisões:
+
+- As chamadas à API acontecem no navegador (Client Components), com `credentials: 'include'`. A proteção das telas consulta `GET /auth/me`; o servidor do Next não lê nem repassa o cookie de sessão.
+- Os itens do menu ficam em `src/components/layout/nav-items.ts` e só entram quando a rota existir.
+- A pasta `docs/` é uma cópia local dos documentos da API, só para consulta, e é ignorada pelo Git.
+- O endereço da API vem de `NEXT_PUBLIC_API_URL` (ver `.env.example`; copiar para `.env.local`).
 
 Plano da Fase 4 (fundação do frontend):
 
 1. Base do projeto e CI — concluída.
-2. shadcn/ui e layout responsivo com navegação — próxima.
-3. Camada `src/services/`, login, troca obrigatória de senha e logout.
+2. shadcn/ui e layout responsivo com navegação — concluída.
+3. Camada `src/services/`, login, troca obrigatória de senha e logout — em andamento (camada de serviços pronta).
 4. Telas de gestão de usuários do Admin.
