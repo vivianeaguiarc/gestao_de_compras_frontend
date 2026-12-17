@@ -3,18 +3,12 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { ApiError } from '@/services/api-client';
 import { login } from '@/services/auth.service';
+
+import { AuthHeading } from './auth-heading';
 
 export function LoginForm() {
   const router = useRouter();
@@ -48,51 +42,50 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>
-          <h1 className="text-xl font-semibold">Gestão de Compras</h1>
-        </CardTitle>
-        <CardDescription>Entre com o seu e-mail e senha.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form
-          onSubmit={(event) => void handleSubmit(event)}
-          className="flex flex-col gap-4"
+    <>
+      <AuthHeading
+        title="Entrar"
+        description="Use o e-mail e a senha cadastrados pelo administrador."
+      />
+
+      <form
+        onSubmit={(event) => void handleSubmit(event)}
+        className="flex flex-col gap-5"
+      >
+        <FormField
+          name="email"
+          label="E-mail"
+          type="email"
+          autoComplete="email"
+          required
+        />
+        <FormField
+          name="password"
+          label="Senha"
+          type="password"
+          autoComplete="current-password"
+          required
+          maxLength={128}
+        />
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          size="lg"
+          className="mt-1 h-10"
+          disabled={isSubmitting}
         >
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="email">E-mail</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="password">Senha</Label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              maxLength={128}
-            />
-          </div>
-
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Entrando...' : 'Entrar'}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+          {isSubmitting ? 'Entrando...' : 'Entrar'}
+        </Button>
+      </form>
+    </>
   );
 }
