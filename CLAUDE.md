@@ -36,6 +36,7 @@ Decisões:
 
 - As chamadas à API acontecem no navegador (Client Components), com `credentials: 'include'`. A proteção das telas consulta `GET /auth/me`; o servidor do Next não lê nem repassa o cookie de sessão.
 - `SessionProvider` (`src/components/auth/`) só mostra as telas de `(app)` depois de confirmar a sessão; sem sessão vai para `/login`, com troca pendente para `/trocar-senha`. As telas leem o usuário com `useSession()`.
+- Toda página do grupo `(app)` exporta `export const instant = false`: ela depende da sessão confirmada no navegador, e sem isso o `next dev` (Cache Components) acusa "Could not validate that a segment in your UI has instant navigation". Um `<Suspense>` em volta do `SessionProvider` não resolve, porque ele não suspende.
 - O `apiRequest` avisa os inscritos em `onAuthError` quando recebe `UNAUTHENTICATED` ou `PASSWORD_CHANGE_REQUIRED`; o `SessionProvider` redireciona. As telas não tratam a sessão expirada uma a uma.
 - O logout só sai da tela se a API confirmar; se ela não responder, avisa, porque a sessão continuaria válida no servidor.
 - Erros da API aparecem embaixo do campo certo pelo `details`, com o componente `FormField` (`src/components/form-field.tsx`), que liga dica e erro ao campo por `aria-describedby`.
@@ -49,5 +50,5 @@ Plano da Fase 4 (fundação do frontend):
 
 1. Base do projeto e CI — concluída.
 2. shadcn/ui e layout responsivo com navegação — concluída.
-3. Camada `src/services/`, login, troca obrigatória de senha e logout — implementada; validar ponta a ponta com a API antes do merge.
+3. Camada `src/services/`, login, troca obrigatória de senha e logout — concluída e validada ponta a ponta com a API (login, sessão, logout); a troca obrigatória de senha só tem testes automáticos e será validada com o primeiro usuário comum, na etapa 4.
 4. Telas de gestão de usuários do Admin.
