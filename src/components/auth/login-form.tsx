@@ -48,7 +48,10 @@ export function LoginForm() {
         description="Use o e-mail e a senha cadastrados pelo administrador."
       />
 
+      {/* post: se o navegador enviar o formulário antes de o React assumir a
+          página, a senha não vai parar no endereço nem no histórico. */}
       <form
+        method="post"
         onSubmit={(event) => void handleSubmit(event)}
         className="flex flex-col gap-5"
       >

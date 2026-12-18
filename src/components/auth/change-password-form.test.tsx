@@ -37,6 +37,14 @@ afterEach(() => {
 });
 
 describe('ChangePasswordForm', () => {
+  it('não expõe a senha no endereço se o navegador enviar o formulário sozinho', () => {
+    render(<ChangePasswordForm />);
+
+    const input = screen.getByLabelText<HTMLInputElement>('Senha atual');
+
+    expect(input.form?.method).toBe('post');
+  });
+
   it('troca a senha e vai para a página inicial', async () => {
     changePasswordMock.mockResolvedValue();
     render(<ChangePasswordForm />);
