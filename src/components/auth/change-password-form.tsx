@@ -82,7 +82,10 @@ export function ChangePasswordForm() {
         description="A senha inicial foi definida pelo administrador. Escolha uma só sua para continuar."
       />
 
+      {/* post: se o navegador enviar o formulário antes de o React assumir a
+          página, a senha não vai parar no endereço nem no histórico. */}
       <form
+        method="post"
         onSubmit={(event) => void handleSubmit(event)}
         className="flex flex-col gap-5"
       >

@@ -43,6 +43,14 @@ afterEach(() => {
 });
 
 describe('LoginForm', () => {
+  it('não expõe a senha no endereço se o navegador enviar o formulário sozinho', () => {
+    render(<LoginForm />);
+
+    const input = screen.getByLabelText<HTMLInputElement>('Senha');
+
+    expect(input.form?.method).toBe('post');
+  });
+
   it('entra e vai para a página inicial', async () => {
     loginMock.mockResolvedValue(user);
     render(<LoginForm />);
