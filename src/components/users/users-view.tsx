@@ -11,6 +11,7 @@ import {
   type User,
 } from '@/services/users.service';
 
+import { CreateUserDialog } from './create-user-dialog';
 import { UsersTable } from './users-table';
 
 export function UsersView() {
@@ -36,6 +37,8 @@ function AdminUsers() {
   const [users, setUsers] = useState<User[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Confirmação da última ação (por exemplo, um cadastro).
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -61,6 +64,7 @@ function AdminUsers() {
   const activeCommonUsers =
     users?.filter((u) => u.role === 'USER' && u.isActive).length ?? 0;
   const hasCommonUsers = users?.some((u) => u.role === 'USER') ?? false;
+  const limitReached = activeCommonUsers >= MAX_ACTIVE_COMMON_USERS;
 
   return (
     <section className="flex max-w-5xl flex-col gap-6">
@@ -97,14 +101,41 @@ function AdminUsers() {
 
       {users && (
         <>
-          <p className="text-sm">
-            <span className="font-medium tabular-nums">
-              {activeCommonUsers} de {MAX_ACTIVE_COMMON_USERS}
-            </span>{' '}
-            <span className="text-muted-foreground">
-              vagas de usuário comum em uso
-            </span>
-          </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1">
+              <p className="text-sm">
+                <span className="font-medium tabular-nums">
+                  {activeCommonUsers} de {MAX_ACTIVE_COMMON_USERS}
+                </span>{' '}
+                <span className="text-muted-foreground">
+                  vagas de usuário comum em uso
+                </span>
+              </p>
+              {limitReached && (
+                <p className="text-sm text-muted-foreground">
+                  Limite atingido. Desative alguém para liberar uma vaga.
+                </p>
+              )}
+            </div>
+            <CreateUserDialog
+              disabled={limitReached}
+              onCreated={(created) => {
+                setUsers((current) => [...(current ?? []), created]);
+                setNotice(
+                  `Cadastro de ${created.name} concluído. Passe a senha inicial por um canal seguro.`,
+                );
+              }}
+            />
+          </div>
+
+          {notice && (
+            <p
+              role="status"
+              className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm"
+            >
+              {notice}
+            </p>
+          )}
 
           <UsersTable users={users} />
 

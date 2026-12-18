@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/services/api-client';
 import type { Role } from '@/services/auth.service';
-import { listUsers, type User } from '@/services/users.service';
+import { createUser, listUsers, type User } from '@/services/users.service';
 
 import { UsersView } from './users-view';
 
@@ -24,9 +24,11 @@ vi.mock('@/components/auth/session-provider', () => ({
 vi.mock('@/services/users.service', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/services/users.service')>()),
   listUsers: vi.fn(),
+  createUser: vi.fn(),
 }));
 
 const listUsersMock = vi.mocked(listUsers);
+const createUserMock = vi.mocked(createUser);
 
 function makeUser(overrides: Partial<User>): User {
   return {
@@ -131,5 +133,57 @@ describe('UsersView', () => {
 
     expect(await screen.findByRole('table')).toBeInTheDocument();
     expect(listUsersMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('UsersView: cadastro', () => {
+  it('desativa o cadastro quando as vagas acabaram', async () => {
+    listUsersMock.mockResolvedValue([
+      admin,
+      ...['Bia', 'Caio', 'Duda', 'Edu'].map((name) => makeUser({ name })),
+    ]);
+    render(<UsersView />);
+
+    expect(
+      await screen.findByRole('button', { name: 'Novo usuário' }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText(
+        'Limite atingido. Desative alguém para liberar uma vaga.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('coloca o usuário cadastrado na tabela e confirma', async () => {
+    listUsersMock.mockResolvedValue([admin]);
+    createUserMock.mockResolvedValue(
+      makeUser({ name: 'Bia', mustChangePassword: true }),
+    );
+    render(<UsersView />);
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Novo usuário' }),
+    );
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText('Nome'), {
+      target: { value: 'Bia' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('E-mail'), {
+      target: { value: 'bia@exemplo.com' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Senha inicial'), {
+      target: { value: 'senha-inicial-longa' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cadastrar' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Cadastro de Bia concluído.',
+    );
+    expect(
+      within(screen.getByRole('table')).getByRole('row', { name: /Bia/ }),
+    ).toHaveTextContent('Aguardando troca de senha');
+    expect(screen.getByText('1 de 4')).toBeInTheDocument();
+    // A lista não é buscada de novo: o usuário veio da resposta do cadastro.
+    expect(listUsersMock).toHaveBeenCalledOnce();
   });
 });
