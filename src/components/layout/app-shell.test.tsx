@@ -55,6 +55,15 @@ describe('AppShell', () => {
     );
   });
 
+  it('mostra o item Produtos também para o usuário comum', () => {
+    render(<AppShell>conteúdo</AppShell>);
+
+    expect(screen.getByRole('link', { name: 'Produtos' })).toHaveAttribute(
+      'href',
+      '/produtos',
+    );
+  });
+
   it('mostra o item Usuários só para o Admin', () => {
     role = 'ADMIN';
     const { unmount } = render(<AppShell>conteúdo</AppShell>);

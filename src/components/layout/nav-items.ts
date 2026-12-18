@@ -1,4 +1,9 @@
-import { HomeIcon, UsersIcon, type LucideIcon } from 'lucide-react';
+import {
+  HomeIcon,
+  PackageIcon,
+  UsersIcon,
+  type LucideIcon,
+} from 'lucide-react';
 
 import type { Role } from '@/services/auth.service';
 
@@ -15,6 +20,7 @@ export type NavItem = {
 // para o menu nunca apontar para uma página que ainda não foi criada.
 export const navItems: NavItem[] = [
   { href: '/', label: 'Início', icon: HomeIcon },
+  { href: '/produtos', label: 'Produtos', icon: PackageIcon },
   { href: '/usuarios', label: 'Usuários', icon: UsersIcon, roles: ['ADMIN'] },
 ];
 
