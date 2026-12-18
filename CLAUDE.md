@@ -30,7 +30,7 @@ A importação acima depende de as duas pastas estarem lado a lado, como em `C:\
 
 ## Estado do projeto
 
-Retrato de 18/12/2026: projeto Next.js 16.5 criado, com ESLint, Prettier, Husky, lint-staged, validação de commits, Vitest e CI. shadcn/ui (Radix, preset Nova) e layout responsivo com navegação prontos. A camada `src/services/` existe (`apiRequest`, `ApiError` e `onAuthError` em `api-client.ts`; login, sessão, troca de senha e logout em `auth.service.ts`). Telas `/login` e `/trocar-senha` no route group `(auth)`; as telas do sistema ficam em `(app)`, protegidas pelo `SessionProvider`, com o nome do usuário e "Sair" no cabeçalho. Tela `/usuarios`, só para o Admin, com listagem, cadastro, desativação, reativação e redefinição de senha (`src/services/users.service.ts` e `src/components/users/`). A Fase 4 está concluída. Tela `/produtos`, para todos os usuários, com busca, cadastro, edição, desativação, reativação e exclusão (`src/services/products.service.ts` e `src/components/products/`).
+Retrato de 18/12/2026: projeto Next.js 16.5 criado, com ESLint, Prettier, Husky, lint-staged, validação de commits, Vitest e CI. shadcn/ui (Radix, preset Nova) e layout responsivo com navegação prontos. A camada `src/services/` existe (`apiRequest`, `ApiError` e `onAuthError` em `api-client.ts`; login, sessão, troca de senha e logout em `auth.service.ts`). Telas `/login` e `/trocar-senha` no route group `(auth)`; as telas do sistema ficam em `(app)`, protegidas pelo `SessionProvider`, com o nome do usuário e "Sair" no cabeçalho. Tela `/usuarios`, só para o Admin, com listagem, cadastro, desativação, reativação e redefinição de senha (`src/services/users.service.ts` e `src/components/users/`). A Fase 4 está concluída. Tela `/produtos`, para todos os usuários, com busca, cadastro, edição, desativação, reativação e exclusão (`src/services/products.service.ts` e `src/components/products/`). Tela `/supermercados`, com as mesmas operações e permissões (`src/services/supermarkets.service.ts` e `src/components/supermarkets/`).
 
 Decisões:
 
@@ -49,7 +49,8 @@ Decisões:
 - Ao adicionar componentes que já dependem do `button`, a CLI do shadcn pede para sobrescrevê-lo: usar `-o` e restaurar o arquivo com `git restore src/components/ui/button.tsx`.
 - Todo usuário cadastra produtos; as ações de alterar só aparecem para quem cadastrou (`createdById`) ou para o Admin. Desativar (dá para reativar) e Excluir (sem volta) são opções separadas, a pedido da pessoa desenvolvedora.
 - O cadastro de produto avisa quando já existe outro com o mesmo nome e marca, mas não bloqueia: cada apresentação é um produto. A repetição exata é recusada pela API.
-- `ConfirmDialog` (`src/components/confirm-dialog.tsx`) é a confirmação usada por usuários e produtos; `matchesSearch` (`src/lib/search.ts`) busca sem diferenciar acentos nem a ordem das palavras.
+- O CNPJ vem da API sem pontuação e é mostrado com `formatCnpj` (`src/lib/cnpj.ts`). Os dígitos verificadores são conferidos só pela API, que aponta o campo com erro. O cadastro avisa sobre nome repetido, sem bloquear, porque pode ser outra filial.
+- `ConfirmDialog` (`src/components/confirm-dialog.tsx`) é a confirmação usada por usuários, produtos e supermercados; `matchesSearch` (`src/lib/search.ts`) busca sem diferenciar acentos nem a ordem das palavras.
 - Formulários de página com senha usam `method="post"`: antes da hidratação o navegador envia o formulário sozinho, e o GET padrão colocaria a senha no endereço.
 - Em desenvolvimento, abrir por `http://localhost:3001`. Por `127.0.0.1` o Next bloqueia recursos do `next dev`, a página não hidrata e os botões não respondem.
 - A pasta `docs/` é uma cópia local dos documentos da API, só para consulta, e é ignorada pelo Git.
@@ -62,4 +63,4 @@ Plano da Fase 4 (fundação do frontend):
 3. Camada `src/services/`, login, troca obrigatória de senha e logout — concluída e validada ponta a ponta com a API.
 4. Telas de gestão de usuários do Admin — concluída e validada ponta a ponta com a API.
 
-Fase 5 (cadastros básicos): produtos concluídos na API e no frontend. Próximo passo: supermercados, começando pela API.
+Fase 5 (cadastros básicos): produtos e supermercados concluídos na API e no frontend. Próximo passo: a Fase 6 (compras manuais), começando pela API.

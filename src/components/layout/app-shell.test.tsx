@@ -55,13 +55,13 @@ describe('AppShell', () => {
     );
   });
 
-  it('mostra o item Produtos também para o usuário comum', () => {
+  it.each([
+    ['Produtos', '/produtos'],
+    ['Supermercados', '/supermercados'],
+  ])('mostra o item %s também para o usuário comum', (name, href) => {
     render(<AppShell>conteúdo</AppShell>);
 
-    expect(screen.getByRole('link', { name: 'Produtos' })).toHaveAttribute(
-      'href',
-      '/produtos',
-    );
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
   });
 
   it('mostra o item Usuários só para o Admin', () => {
