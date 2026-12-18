@@ -137,7 +137,16 @@ function AdminUsers() {
             </p>
           )}
 
-          <UsersTable users={users} />
+          <UsersTable
+            users={users}
+            onUserUpdated={(updated, message) => {
+              // Troca só a linha alterada, com o usuário que a API devolveu.
+              setUsers((current) =>
+                (current ?? []).map((u) => (u.id === updated.id ? updated : u)),
+              );
+              setNotice(message);
+            }}
+          />
 
           {!hasCommonUsers && (
             <p className="text-sm text-muted-foreground">

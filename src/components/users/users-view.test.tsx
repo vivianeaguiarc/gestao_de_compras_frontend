@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/services/api-client';
 import type { Role } from '@/services/auth.service';
-import { createUser, listUsers, type User } from '@/services/users.service';
+import {
+  createUser,
+  deactivateUser,
+  listUsers,
+  type User,
+} from '@/services/users.service';
 
 import { UsersView } from './users-view';
 
@@ -25,10 +30,12 @@ vi.mock('@/services/users.service', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/services/users.service')>()),
   listUsers: vi.fn(),
   createUser: vi.fn(),
+  deactivateUser: vi.fn(),
 }));
 
 const listUsersMock = vi.mocked(listUsers);
 const createUserMock = vi.mocked(createUser);
+const deactivateUserMock = vi.mocked(deactivateUser);
 
 function makeUser(overrides: Partial<User>): User {
   return {
@@ -185,5 +192,50 @@ describe('UsersView: cadastro', () => {
     expect(screen.getByText('1 de 4')).toBeInTheDocument();
     // A lista não é buscada de novo: o usuário veio da resposta do cadastro.
     expect(listUsersMock).toHaveBeenCalledOnce();
+  });
+});
+
+describe('UsersView: ações', () => {
+  it('não oferece ações para o Admin principal', async () => {
+    listUsersMock.mockResolvedValue([admin, makeUser({ name: 'Bia' })]);
+    render(<UsersView />);
+
+    const table = await screen.findByRole('table');
+
+    expect(
+      within(table).getByRole('button', { name: 'Ações para Bia' }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).queryByRole('button', { name: 'Ações para Viviane' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('atualiza a linha e o contador depois de desativar', async () => {
+    const bia = makeUser({ name: 'Bia' });
+    listUsersMock.mockResolvedValue([admin, bia]);
+    deactivateUserMock.mockResolvedValue({ ...bia, isActive: false });
+    render(<UsersView />);
+
+    const table = await screen.findByRole('table');
+    expect(screen.getByText('1 de 4')).toBeInTheDocument();
+
+    fireEvent.keyDown(
+      within(table).getByRole('button', { name: 'Ações para Bia' }),
+      { key: 'Enter' },
+    );
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Desativar' }));
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', {
+        name: 'Desativar',
+      }),
+    );
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Acesso de Bia desativado.',
+    );
+    expect(within(table).getByRole('row', { name: /Bia/ })).toHaveTextContent(
+      'Inativo',
+    );
+    expect(screen.getByText('0 de 4')).toBeInTheDocument();
   });
 });
