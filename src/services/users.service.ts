@@ -1,6 +1,10 @@
 import { apiRequest } from './api-client';
 import type { Role } from './auth.service';
 
+// Limite de usuários comuns ativos, além do Admin. A regra vale na API (e no
+// banco); aqui serve só para a tela mostrar quantas vagas restam.
+export const MAX_ACTIVE_COMMON_USERS = 4;
+
 // Usuário como a API devolve nas rotas de /users (exclusivas do Admin).
 export type User = {
   id: string;
