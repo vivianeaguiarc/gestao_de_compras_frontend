@@ -5,23 +5,18 @@ import { useState } from 'react';
 
 import { FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
+import { fieldErrorsFrom, type FieldErrors } from '@/lib/form-errors';
 import { ApiError } from '@/services/api-client';
 import { changePassword } from '@/services/auth.service';
 
 import { AuthHeading } from './auth-heading';
 
-type Field = 'currentPassword' | 'newPassword' | 'confirmPassword';
-type FieldErrors = Partial<Record<Field, string>>;
-
-const fields: Field[] = ['currentPassword', 'newPassword', 'confirmPassword'];
-
-function isField(name: string): name is Field {
-  return (fields as string[]).includes(name);
-}
+const fields = ['currentPassword', 'newPassword', 'confirmPassword'] as const;
+type Field = (typeof fields)[number];
 
 export function ChangePasswordForm() {
   const router = useRouter();
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<Field>>({});
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -39,12 +34,7 @@ export function ChangePasswordForm() {
       return;
     }
 
-    const byField: FieldErrors = {};
-    for (const detail of err.details) {
-      if (isField(detail.field)) {
-        byField[detail.field] = detail.message;
-      }
-    }
+    const byField = fieldErrorsFrom(err, fields);
 
     if (Object.keys(byField).length > 0) {
       setFieldErrors(byField);

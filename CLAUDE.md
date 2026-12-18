@@ -23,14 +23,14 @@ A importação acima depende de as duas pastas estarem lado a lado, como em `C:\
 - No PowerShell, a pessoa desenvolvedora executa os scripts como `npm.cmd run ...`.
 - Desenvolver em branches curtas, integradas por Pull Request, com Conventional Commits e commits assinados.
 - Pedir aprovação antes de cada commit, mostrando a lista exata de arquivos, e antes de cada envio ao GitHub.
-- Em todo PR, entregar o link, o título e a descrição prontos para colar, em português e detalhados.
+- Criar os PRs direto no GitHub com o `gh`, com título e descrição detalhados em português; no chat, informar só o link e o resultado do CI.
 - A `main` não tem regra de proteção no GitHub, por decisão da pessoa desenvolvedora; não sugerir criá-la. Conferir o CI antes do merge.
 - Não aprovar scripts de instalação de dependências automaticamente; revisar cada um em `allowScripts`.
 - Antes de concluir uma etapa, rodar lint, verificação de formatação, verificação de tipos, testes e build.
 
 ## Estado do projeto
 
-Retrato de 17/12/2026: projeto Next.js 16.5 criado, com ESLint, Prettier, Husky, lint-staged, validação de commits, Vitest e CI. shadcn/ui (Radix, preset Nova) e layout responsivo com navegação prontos. A camada `src/services/` existe (`apiRequest`, `ApiError` e `onAuthError` em `api-client.ts`; login, sessão, troca de senha e logout em `auth.service.ts`). Telas `/login` e `/trocar-senha` no route group `(auth)`; as telas do sistema ficam em `(app)`, protegidas pelo `SessionProvider`, com o nome do usuário e "Sair" no cabeçalho.
+Retrato de 17/12/2026: projeto Next.js 16.5 criado, com ESLint, Prettier, Husky, lint-staged, validação de commits, Vitest e CI. shadcn/ui (Radix, preset Nova) e layout responsivo com navegação prontos. A camada `src/services/` existe (`apiRequest`, `ApiError` e `onAuthError` em `api-client.ts`; login, sessão, troca de senha e logout em `auth.service.ts`). Telas `/login` e `/trocar-senha` no route group `(auth)`; as telas do sistema ficam em `(app)`, protegidas pelo `SessionProvider`, com o nome do usuário e "Sair" no cabeçalho. Tela `/usuarios`, só para o Admin, com listagem, cadastro, desativação, reativação e redefinição de senha (`src/services/users.service.ts` e `src/components/users/`). A Fase 4 está concluída.
 
 Decisões:
 
@@ -42,7 +42,11 @@ Decisões:
 - Erros da API aparecem embaixo do campo certo pelo `details`, com o componente `FormField` (`src/components/form-field.tsx`), que liga dica e erro ao campo por `aria-describedby`.
 - Identidade visual: cor primária verde (`oklch(0.46 0.11 155)`, contraste de 6,5:1 com o texto do botão) e, nas telas de autenticação, um painel em forma de cupom fiscal. Evitar o visual padrão de modelo pronto (card cinza centralizado, botões pretos).
 - `AGENTS.md` é gerado pelo `next dev` e fica fora do Git.
-- Os itens do menu ficam em `src/components/layout/nav-items.ts` e só entram quando a rota existir.
+- Os itens do menu ficam em `src/components/layout/nav-items.ts` e só entram quando a rota existir. O campo opcional `roles` restringe o item a papéis (por exemplo, "Usuários" só para o Admin); a página também confere o papel e não chama a API sem permissão.
+- Painéis com ação na API (cadastro, confirmação, redefinição de senha) só fecham depois da resposta: o erro aparece dentro do painel. Por isso a confirmação usa um `Button` comum, e não o `AlertDialogAction`, que fecha no clique.
+- Depois de uma ação, a tela troca só a linha alterada com o usuário que a API devolve, sem buscar a lista de novo.
+- `fieldErrorsFrom` (`src/lib/form-errors.ts`) separa os `details` da API por campo; `formatDate` (`src/lib/format.ts`) mostra datas no fuso `America/Sao_Paulo`.
+- Ao adicionar componentes que já dependem do `button`, a CLI do shadcn pede para sobrescrevê-lo: usar `-o` e restaurar o arquivo com `git restore src/components/ui/button.tsx`.
 - A pasta `docs/` é uma cópia local dos documentos da API, só para consulta, e é ignorada pelo Git.
 - O endereço da API vem de `NEXT_PUBLIC_API_URL` (ver `.env.example`; copiar para `.env.local`).
 
@@ -50,5 +54,7 @@ Plano da Fase 4 (fundação do frontend):
 
 1. Base do projeto e CI — concluída.
 2. shadcn/ui e layout responsivo com navegação — concluída.
-3. Camada `src/services/`, login, troca obrigatória de senha e logout — concluída e validada ponta a ponta com a API (login, sessão, logout); a troca obrigatória de senha só tem testes automáticos e será validada com o primeiro usuário comum, na etapa 4.
-4. Telas de gestão de usuários do Admin.
+3. Camada `src/services/`, login, troca obrigatória de senha e logout — concluída e validada ponta a ponta com a API.
+4. Telas de gestão de usuários do Admin — concluída e validada ponta a ponta com a API.
+
+Próximo passo: a Fase 5 do plano (cadastros básicos de produtos e supermercados), que começa pela API.

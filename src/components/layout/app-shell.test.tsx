@@ -1,7 +1,28 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { Role } from '@/services/auth.service';
 
 import { AppShell } from './app-shell';
+
+// Papel de quem está logado em cada teste.
+let role: Role = 'USER';
+
+vi.mock('@/components/auth/session-provider', () => ({
+  useSession: () => ({
+    user: {
+      id: '0b6f3c1e-8a2d-4f6b-9c1a-2d3e4f5a6b7c',
+      name: 'Ana',
+      email: 'ana@exemplo.com',
+      role,
+      mustChangePassword: false,
+    },
+  }),
+}));
+
+afterEach(() => {
+  role = 'USER';
+});
 
 // Fora do Next.js não existe roteador; simulamos a rota atual.
 vi.mock('next/navigation', () => ({
@@ -32,6 +53,24 @@ describe('AppShell', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('mostra o item Usuários só para o Admin', () => {
+    role = 'ADMIN';
+    const { unmount } = render(<AppShell>conteúdo</AppShell>);
+
+    expect(screen.getByRole('link', { name: 'Usuários' })).toHaveAttribute(
+      'href',
+      '/usuarios',
+    );
+    unmount();
+
+    role = 'USER';
+    render(<AppShell>conteúdo</AppShell>);
+
+    expect(
+      screen.queryByRole('link', { name: 'Usuários' }),
+    ).not.toBeInTheDocument();
   });
 
   it('abre o menu do celular e o fecha ao escolher um link', () => {
