@@ -1,6 +1,7 @@
 import {
   HomeIcon,
   PackageIcon,
+  StoreIcon,
   UsersIcon,
   type LucideIcon,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { href: '/', label: 'Início', icon: HomeIcon },
   { href: '/produtos', label: 'Produtos', icon: PackageIcon },
+  { href: '/supermercados', label: 'Supermercados', icon: StoreIcon },
   { href: '/usuarios', label: 'Usuários', icon: UsersIcon, roles: ['ADMIN'] },
 ];
 
