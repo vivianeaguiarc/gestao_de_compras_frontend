@@ -30,7 +30,7 @@ A importação acima depende de as duas pastas estarem lado a lado, como em `C:\
 
 ## Estado do projeto
 
-Retrato de 18/12/2026: projeto Next.js 16.5 criado, com ESLint, Prettier, Husky, lint-staged, validação de commits, Vitest e CI. shadcn/ui (Radix, preset Nova) e layout responsivo com navegação prontos. A camada `src/services/` existe (`apiRequest`, `ApiError` e `onAuthError` em `api-client.ts`; login, sessão, troca de senha e logout em `auth.service.ts`). Telas `/login` e `/trocar-senha` no route group `(auth)`; as telas do sistema ficam em `(app)`, protegidas pelo `SessionProvider`, com o nome do usuário e "Sair" no cabeçalho. Tela `/usuarios`, só para o Admin, com listagem, cadastro, desativação, reativação e redefinição de senha (`src/services/users.service.ts` e `src/components/users/`). A Fase 4 está concluída. Tela `/produtos`, para todos os usuários, com busca, cadastro, edição, desativação, reativação e exclusão (`src/services/products.service.ts` e `src/components/products/`). Tela `/supermercados`, com as mesmas operações e permissões (`src/services/supermarkets.service.ts` e `src/components/supermarkets/`).
+Retrato de 18/12/2026: projeto Next.js 16.5 criado, com ESLint, Prettier, Husky, lint-staged, validação de commits, Vitest e CI. shadcn/ui (Radix, preset Nova) e layout responsivo com navegação prontos. A camada `src/services/` existe (`apiRequest`, `ApiError` e `onAuthError` em `api-client.ts`; login, sessão, troca de senha e logout em `auth.service.ts`). Telas `/login` e `/trocar-senha` no route group `(auth)`; as telas do sistema ficam em `(app)`, protegidas pelo `SessionProvider`, com o nome do usuário e "Sair" no cabeçalho. Tela `/usuarios`, só para o Admin, com listagem, cadastro, desativação, reativação e redefinição de senha (`src/services/users.service.ts` e `src/components/users/`). A Fase 4 está concluída. Tela `/produtos`, para todos os usuários, com busca, cadastro, edição, desativação, reativação e exclusão (`src/services/products.service.ts` e `src/components/products/`). Tela `/supermercados`, com as mesmas operações e permissões (`src/services/supermarkets.service.ts` e `src/components/supermarkets/`). Tela `/compras`, com a lista por período e situação, cancelamento e reativação, e `/compras/nova`, com o registro rápido (data, supermercado e total) (`src/services/purchases.service.ts` e `src/components/purchases/`).
 
 Decisões:
 
@@ -53,6 +53,11 @@ Decisões:
 - `ConfirmDialog` (`src/components/confirm-dialog.tsx`) é a confirmação usada por usuários, produtos e supermercados; `matchesSearch` (`src/lib/search.ts`) busca sem diferenciar acentos nem a ordem das palavras.
 - Formulários de página com senha usam `method="post"`: antes da hidratação o navegador envia o formulário sozinho, e o GET padrão colocaria a senha no endereço.
 - Em desenvolvimento, abrir por `http://localhost:3001`. Por `127.0.0.1` o Next bloqueia recursos do `next dev`, a página não hidrata e os botões não respondem.
+- Dinheiro trafega como texto com ponto (`"14.38"`), sem passar por `Number`. A tela aceita vírgula e converte com `parseMoneyInput`; mostra com `formatMoney` (`src/lib/money.ts`). A API valida de novo.
+- Datas de negócio (`"AAAA-MM-DD"`, como a data da compra) usam `src/lib/dates.ts`: `formatIsoDate`, `todayIso` (hoje em Brasília) e os períodos `weekOf` (segunda a domingo), `monthOf` e `previousMonthOf`. `formatDate` é só para data e hora: com uma data pura, mostraria o dia anterior.
+- O item do menu fica marcado também nas sub-rotas (`isNavItemActive`), menos "Início".
+- O registro de compra fica em página própria, e não num painel, porque com itens o formulário fica grande. A tela de compras foi dividida em três entregas: lista e registro rápido; itens e pagamentos; detalhe com edição. Cancelar e reativar entraram já na primeira, no menu de cada linha, a pedido da pessoa desenvolvedora.
+- Compra não tem "Excluir": cancelar é a exclusão lógica (some da lista e dos gastos, pode ser reativada, fica na auditoria). Na confirmação, o botão de sair se chama "Voltar" (`dismissLabel` do `ConfirmDialog`), para não haver dois botões "Cancelar".
 - A pasta `docs/` é uma cópia local dos documentos da API, só para consulta, e é ignorada pelo Git.
 - O endereço da API vem de `NEXT_PUBLIC_API_URL` (ver `.env.example`; copiar para `.env.local`).
 
@@ -63,4 +68,4 @@ Plano da Fase 4 (fundação do frontend):
 3. Camada `src/services/`, login, troca obrigatória de senha e logout — concluída e validada ponta a ponta com a API.
 4. Telas de gestão de usuários do Admin — concluída e validada ponta a ponta com a API.
 
-Fase 5 (cadastros básicos): produtos e supermercados concluídos na API e no frontend. Próximo passo: a Fase 6 (compras manuais), começando pela API.
+Fase 5 (cadastros básicos): produtos e supermercados concluídos na API e no frontend. Fase 6 (compras manuais): API concluída; no frontend, a lista e o registro rápido estão prontos. Próximo passo: itens e pagamentos no registro.

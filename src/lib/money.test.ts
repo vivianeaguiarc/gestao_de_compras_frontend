@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+
+import { formatMoney, parseMoneyInput } from './money';
+
+describe('parseMoneyInput', () => {
+  it.each([
+    ['14,38', '14.38'],
+    ['14,3', '14.30'],
+    ['14', '14.00'],
+    ['0,99', '0.99'],
+    ['1.234,56', '1234.56'],
+    ['1.234.567', '1234567.00'],
+    ['R$ 9,90', '9.90'],
+    ['  25,00 ', '25.00'],
+    ['007,50', '7.50'],
+  ])('converte "%s" para "%s"', (text, expected) => {
+    expect(parseMoneyInput(text)).toBe(expected);
+  });
+
+  it.each([
+    '',
+    'abc',
+    '-5',
+    '10,505',
+    '1,2,3',
+    '12.5',
+    '1.23,45',
+    '12345678901',
+  ])('recusa "%s"', (text) => {
+    expect(parseMoneyInput(text)).toBeNull();
+  });
+});
+
+describe('formatMoney', () => {
+  it.each([
+    ['14.38', 'R$ 14,38'],
+    ['0.5', 'R$ 0,50'],
+    ['1234.00', 'R$ 1.234,00'],
+    ['1234567.89', 'R$ 1.234.567,89'],
+    ['7', 'R$ 7,00'],
+  ])('mostra "%s" como "%s"', (amount, expected) => {
+    expect(formatMoney(amount)).toBe(expected);
+  });
+});

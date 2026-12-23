@@ -5,8 +5,9 @@ import type { Role } from '@/services/auth.service';
 
 import { AppShell } from './app-shell';
 
-// Papel de quem está logado em cada teste.
+// Papel de quem está logado e rota atual em cada teste.
 let role: Role = 'USER';
+let pathname = '/';
 
 vi.mock('@/components/auth/session-provider', () => ({
   useSession: () => ({
@@ -22,11 +23,12 @@ vi.mock('@/components/auth/session-provider', () => ({
 
 afterEach(() => {
   role = 'USER';
+  pathname = '/';
 });
 
 // Fora do Next.js não existe roteador; simulamos a rota atual.
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/',
+  usePathname: () => pathname,
 }));
 
 // O menu do usuário depende da sessão e tem os próprios testes.
@@ -55,7 +57,23 @@ describe('AppShell', () => {
     );
   });
 
+  it('marca Compras também na página de registro, e não o Início', () => {
+    pathname = '/compras/nova';
+    render(<AppShell>conteúdo</AppShell>);
+
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+
+    expect(within(nav).getByRole('link', { name: 'Compras' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(
+      within(nav).getByRole('link', { name: 'Início' }),
+    ).not.toHaveAttribute('aria-current');
+  });
+
   it.each([
+    ['Compras', '/compras'],
     ['Produtos', '/produtos'],
     ['Supermercados', '/supermercados'],
   ])('mostra o item %s também para o usuário comum', (name, href) => {
