@@ -90,3 +90,96 @@ export async function reactivatePurchase(id: string): Promise<PurchaseSummary> {
   );
   return purchase;
 }
+
+export type PaymentMethod =
+  'CASH' | 'PIX' | 'DEBIT_CARD' | 'CREDIT_CARD' | 'MEAL_VOUCHER' | 'OTHER';
+
+// A compra completa, como GET /purchases/:id devolve.
+export type PurchaseDetail = PurchaseSummary & {
+  discountAmount: string;
+  additionAmount: string;
+  notes: string | null;
+  items: {
+    id: string;
+    position: number;
+    // null = item pendente, identificado só pela descrição da nota.
+    product: { id: string; name: string } | null;
+    originalDescription: string | null;
+    quantity: string;
+    unitOfMeasure: string;
+    unitPrice: string;
+    totalPrice: string;
+  }[];
+  payments: { id: string; method: PaymentMethod; amount: string }[];
+  // Divergências nos totais: avisam, mas não impedem o registro (RN-019).
+  warnings: { code: string; message: string }[];
+};
+
+// A edição envia a compra inteira: itens e pagamentos que faltarem são
+// apagados pela API.
+export type PurchaseUpdateInput = PurchaseInput & {
+  discountAmount: string;
+  additionAmount: string;
+  notes: string | null;
+  items: {
+    productId: string | null;
+    originalDescription: string | null;
+    quantity: string;
+    unitOfMeasure: string;
+    unitPrice: string;
+    totalPrice: string;
+  }[];
+  payments: { method: PaymentMethod; amount: string }[];
+};
+
+type PurchaseDetailResponse = { purchase: PurchaseDetail };
+
+export async function getPurchase(id: string): Promise<PurchaseDetail> {
+  const { purchase } = await apiRequest<PurchaseDetailResponse>(
+    purchasePath(id),
+  );
+  return purchase;
+}
+
+export async function updatePurchase(
+  id: string,
+  input: PurchaseUpdateInput,
+): Promise<PurchaseDetail> {
+  const { purchase } = await apiRequest<PurchaseDetailResponse>(
+    purchasePath(id),
+    { method: 'PUT', body: input },
+  );
+  return purchase;
+}
+
+// Exclui de vez, só compra já cancelada (RN-016). A cópia fica na auditoria.
+export function deletePurchase(id: string): Promise<void> {
+  return apiRequest<void>(purchasePath(id), { method: 'DELETE' });
+}
+
+// Monta a edição a partir da compra atual, trocando só data, supermercado e
+// total. Itens, pagamentos, desconto, acréscimo e observação voltam como
+// estavam: sem isso, o PUT apagaria os itens.
+export function toUpdateInput(
+  purchase: PurchaseDetail,
+  changes: PurchaseInput,
+): PurchaseUpdateInput {
+  return {
+    ...changes,
+    discountAmount: purchase.discountAmount,
+    additionAmount: purchase.additionAmount,
+    notes: purchase.notes,
+    items: purchase.items.map((item) => ({
+      productId: item.product?.id ?? null,
+      originalDescription: item.originalDescription,
+      quantity: item.quantity,
+      unitOfMeasure: item.unitOfMeasure,
+      unitPrice: item.unitPrice,
+      totalPrice: item.totalPrice,
+    })),
+    payments: purchase.payments.map(({ method, amount }) => ({
+      method,
+      amount,
+    })),
+  };
+}

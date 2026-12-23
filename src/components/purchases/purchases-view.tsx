@@ -152,6 +152,21 @@ export function PurchasesView() {
     );
   }
 
+  function handleDeleted(deleted: PurchaseSummary) {
+    setResult((previous) => {
+      if (!previous?.data) return previous;
+      return {
+        ...previous,
+        data: {
+          ...previous.data,
+          purchases: previous.data.purchases.filter((p) => p.id !== deleted.id),
+          total: previous.data.total - 1,
+        },
+      };
+    });
+    setNotice(`Compra excluída: ${purchaseLabel(deleted)}.`);
+  }
+
   // Mudar o filtro volta para a primeira página.
   function changePeriod(next: Period) {
     setPeriod(next);
@@ -307,6 +322,7 @@ export function PurchasesView() {
             purchases={data.purchases}
             canChange={canChange}
             onPurchaseUpdated={handleUpdated}
+            onPurchaseDeleted={handleDeleted}
           />
 
           {pageCount > 1 && (

@@ -5,6 +5,7 @@ import { ApiError } from '@/services/api-client';
 import type { Role } from '@/services/auth.service';
 import {
   cancelPurchase,
+  deletePurchase,
   listPurchases,
   reactivatePurchase,
   type PurchasePage,
@@ -30,11 +31,13 @@ vi.mock('@/components/auth/session-provider', () => ({
 vi.mock('@/services/purchases.service', () => ({
   listPurchases: vi.fn(),
   cancelPurchase: vi.fn(),
+  deletePurchase: vi.fn(),
   reactivatePurchase: vi.fn(),
 }));
 
 const listMock = vi.mocked(listPurchases);
 const cancelMock = vi.mocked(cancelPurchase);
+const deleteMock = vi.mocked(deletePurchase);
 const reactivateMock = vi.mocked(reactivatePurchase);
 
 // Abre o menu da compra pelo teclado e escolhe a ação.
@@ -311,5 +314,69 @@ describe('PurchasesView', () => {
     expect(
       within(table).getAllByRole('button', { name: /^Ações para a compra/ }),
     ).toHaveLength(1);
+  });
+
+  it('na compra ativa, oferece editar e cancelar', async () => {
+    const mine = makePurchase({ totalAmount: '5.00' });
+    listMock.mockResolvedValue(pageOf([mine]));
+    render(<PurchasesView />);
+    await screen.findByRole('table');
+
+    fireEvent.keyDown(
+      within(screen.getByRole('table')).getByRole('button', {
+        name: /^Ações para a compra/,
+      }),
+      { key: 'Enter' },
+    );
+
+    expect(
+      screen.getAllByRole('menuitem').map((item) => item.textContent),
+    ).toEqual(['Editar compra', 'Cancelar compra']);
+    expect(
+      screen.getByRole('menuitem', { name: 'Editar compra' }),
+    ).toHaveAttribute('href', `/compras/${mine.id}/editar`);
+  });
+
+  it('exclui uma compra cancelada, que sai da lista', async () => {
+    const canceled = makePurchase({ status: 'CANCELED', totalAmount: '9.90' });
+    listMock.mockResolvedValue(pageOf([]));
+    render(<PurchasesView />);
+    await screen.findByText('Nenhuma compra neste período.');
+
+    listMock.mockResolvedValue(pageOf([canceled]));
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'Mostrar canceladas' }),
+    );
+    await screen.findByRole('table');
+
+    deleteMock.mockResolvedValue(undefined);
+    const label = 'Mercado Bom, R$ 9,90 em 22/12/2026';
+    fireEvent.keyDown(
+      within(screen.getByRole('table')).getByRole('button', {
+        name: `Ações para a compra ${label}`,
+      }),
+      { key: 'Enter' },
+    );
+    expect(
+      screen.getAllByRole('menuitem').map((item) => item.textContent),
+    ).toEqual(['Reativar compra', 'Excluir compra']);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Excluir compra' }));
+
+    const dialog = screen.getByRole('alertdialog', {
+      name: 'Excluir esta compra?',
+    });
+    expect(dialog).toHaveTextContent('não dá para desfazer');
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Excluir compra' }),
+    );
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      `Compra excluída: ${label}.`,
+    );
+    expect(deleteMock).toHaveBeenCalledWith(canceled.id);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Nenhuma compra neste período.'),
+    ).toBeInTheDocument();
   });
 });

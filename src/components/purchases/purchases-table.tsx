@@ -60,16 +60,22 @@ type PurchasesTableProps = {
   // Define em quais compras o menu de ações aparece.
   canChange: (purchase: PurchaseSummary) => boolean;
   onPurchaseUpdated: (purchase: PurchaseSummary) => void;
+  onPurchaseDeleted: (purchase: PurchaseSummary) => void;
 };
 
 export function PurchasesTable({
   purchases,
   canChange,
   onPurchaseUpdated,
+  onPurchaseDeleted,
 }: PurchasesTableProps) {
   const actionsFor = (purchase: PurchaseSummary) =>
     canChange(purchase) && (
-      <PurchaseActions purchase={purchase} onUpdated={onPurchaseUpdated} />
+      <PurchaseActions
+        purchase={purchase}
+        onUpdated={onPurchaseUpdated}
+        onDeleted={onPurchaseDeleted}
+      />
     );
 
   return (

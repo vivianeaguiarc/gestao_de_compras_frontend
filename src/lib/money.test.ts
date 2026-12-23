@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatMoney, parseMoneyInput } from './money';
+import { formatMoney, parseMoneyInput, toMoneyInput } from './money';
 
 describe('parseMoneyInput', () => {
   it.each([
@@ -40,5 +40,12 @@ describe('formatMoney', () => {
     ['7', 'R$ 7,00'],
   ])('mostra "%s" como "%s"', (amount, expected) => {
     expect(formatMoney(amount)).toBe(expected);
+  });
+});
+
+describe('toMoneyInput', () => {
+  it('troca o ponto pela vírgula, sem separar milhar', () => {
+    expect(toMoneyInput('1234.50')).toBe('1234,50');
+    expect(parseMoneyInput(toMoneyInput('1234.50'))).toBe('1234.50');
   });
 });

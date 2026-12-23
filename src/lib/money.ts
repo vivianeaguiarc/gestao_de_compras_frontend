@@ -28,3 +28,9 @@ export function formatMoney(amount: string): string {
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return `R$ ${grouped},${cents.padEnd(2, '0').slice(0, 2)}`;
 }
+
+// "1234.50" → "1234,50": o valor da API pronto para o campo de edição, sem
+// separador de milhar, que a pessoa teria de apagar ao corrigir.
+export function toMoneyInput(amount: string): string {
+  return amount.replace('.', ',');
+}

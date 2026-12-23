@@ -4,12 +4,9 @@ import { ArrowLeftIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
-import { FormField } from '@/components/form-field';
-import { supermarketLabel } from '@/components/supermarkets/supermarket-label';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { formatIsoDate, todayIso } from '@/lib/dates';
-import { fieldErrorsFrom, type FieldErrors } from '@/lib/form-errors';
+import type { FieldErrors } from '@/lib/form-errors';
 import { formatMoney, parseMoneyInput } from '@/lib/money';
 import { ApiError } from '@/services/api-client';
 import { createPurchase } from '@/services/purchases.service';
@@ -18,22 +15,14 @@ import {
   type Supermarket,
 } from '@/services/supermarkets.service';
 
-const FIELDS = ['purchaseDate', 'supermarketId', 'totalAmount'] as const;
-type Field = (typeof FIELDS)[number];
-
-const selectClass =
-  'h-10 w-full rounded-lg border border-input bg-background px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm';
-
-// Confere o total antes de enviar, para a mensagem falar de vírgula, que é o
-// que a pessoa digita. A API confere de novo: a regra que vale é a dela.
-function totalError(text: string): string | undefined {
-  const amount = parseMoneyInput(text);
-  if (amount === null) {
-    return 'Valor inválido. Use vírgula para os centavos, como 14,38.';
-  }
-  if (/^0+\.00$/.test(amount)) return 'Deve ser maior que zero.';
-  return undefined;
-}
+import {
+  errorsFromSave,
+  PurchaseFields,
+  sortSupermarkets,
+  validatePurchase,
+  type PurchaseField,
+  type PurchaseValues,
+} from './purchase-fields';
 
 // Registro só com o que a nota sempre tem: data, supermercado e total (RN-007).
 // Depois de salvar, a página fica pronta para a próxima nota.
@@ -43,10 +32,12 @@ export function PurchaseQuickForm() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  const [purchaseDate, setPurchaseDate] = useState(today);
-  const [supermarketId, setSupermarketId] = useState('');
-  const [total, setTotal] = useState('');
-  const [errors, setErrors] = useState<FieldErrors<Field>>({});
+  const [values, setValues] = useState<PurchaseValues>({
+    purchaseDate: today,
+    supermarketId: '',
+    total: '',
+  });
+  const [errors, setErrors] = useState<FieldErrors<PurchaseField>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
@@ -57,15 +48,9 @@ export function PurchaseQuickForm() {
 
     listSupermarkets()
       .then((list) => {
-        if (!active) return;
         // Uma compra nova só aceita supermercado ativo; a API confere.
-        setSupermarkets(
-          list
-            .filter((supermarket) => supermarket.isActive)
-            .sort((a, b) =>
-              supermarketLabel(a).localeCompare(supermarketLabel(b), 'pt-BR'),
-            ),
-        );
+        if (active)
+          setSupermarkets(sortSupermarkets(list.filter((s) => s.isActive)));
       })
       .catch((err: unknown) => {
         if (!active) return;
@@ -86,40 +71,29 @@ export function PurchaseQuickForm() {
     setFormError(null);
     setSaved(null);
 
-    const localErrors: FieldErrors<Field> = {
-      purchaseDate: purchaseDate ? undefined : 'Informe a data da compra.',
-      supermarketId: supermarketId ? undefined : 'Escolha o supermercado.',
-      totalAmount: totalError(total),
-    };
-    if (Object.values(localErrors).some(Boolean)) {
-      setErrors(localErrors);
-      return;
-    }
+    const localErrors = validatePurchase(values);
+    setErrors(localErrors);
+    if (Object.keys(localErrors).length > 0) return;
 
-    setErrors({});
     setSaving(true);
 
     try {
       const purchase = await createPurchase({
-        purchaseDate,
-        supermarketId,
-        // Já conferido em totalError.
-        totalAmount: parseMoneyInput(total) ?? '',
+        purchaseDate: values.purchaseDate,
+        supermarketId: values.supermarketId,
+        // Já conferido em validatePurchase.
+        totalAmount: parseMoneyInput(values.total) ?? '',
       });
       setSaved(
         `Compra registrada: ${purchase.supermarket.name}, ${formatMoney(purchase.totalAmount)} em ${formatIsoDate(purchase.purchaseDate)}.`,
       );
       // Data e supermercado ficam: a próxima nota costuma ser do mesmo dia.
-      setTotal('');
+      setValues((current) => ({ ...current, total: '' }));
       totalRef.current?.focus();
     } catch (err) {
-      if (err instanceof ApiError) {
-        const byField = fieldErrorsFrom(err, FIELDS);
-        setErrors(byField);
-        if (Object.keys(byField).length === 0) setFormError(err.message);
-      } else {
-        setFormError('Ocorreu um erro inesperado. Tente novamente.');
-      }
+      const result = errorsFromSave(err);
+      setErrors(result.errors);
+      setFormError(result.formError);
     } finally {
       setSaving(false);
     }
@@ -195,58 +169,13 @@ export function PurchaseQuickForm() {
           onSubmit={handleSubmit}
           className="flex flex-col gap-5"
         >
-          <FormField
-            name="purchaseDate"
-            label="Data da compra"
-            type="date"
-            max={today}
-            value={purchaseDate}
-            onChange={(event) => setPurchaseDate(event.target.value)}
-            error={errors.purchaseDate}
-            className="h-10 sm:w-48"
-          />
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="supermarketId">Supermercado</Label>
-            <select
-              id="supermarketId"
-              name="supermarketId"
-              value={supermarketId}
-              onChange={(event) => setSupermarketId(event.target.value)}
-              aria-invalid={errors.supermarketId ? true : undefined}
-              aria-describedby={
-                errors.supermarketId ? 'supermarketId-error' : undefined
-              }
-              className={selectClass}
-            >
-              <option value="" disabled>
-                Escolha o supermercado
-              </option>
-              {supermarkets.map((supermarket) => (
-                <option key={supermarket.id} value={supermarket.id}>
-                  {supermarketLabel(supermarket)}
-                </option>
-              ))}
-            </select>
-            {errors.supermarketId && (
-              <p id="supermarketId-error" className="text-sm text-destructive">
-                {errors.supermarketId}
-              </p>
-            )}
-          </div>
-
-          <FormField
-            ref={totalRef}
-            name="totalAmount"
-            label="Total pago (R$)"
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0,00"
-            hint="O valor final da nota, já com descontos."
-            value={total}
-            onChange={(event) => setTotal(event.target.value)}
-            error={errors.totalAmount}
-            className="h-10 tabular-nums sm:w-48"
+          <PurchaseFields
+            values={values}
+            onChange={setValues}
+            errors={errors}
+            supermarkets={supermarkets}
+            today={today}
+            totalRef={totalRef}
           />
 
           {formError && (
