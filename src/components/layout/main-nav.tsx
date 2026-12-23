@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useSession } from '@/components/auth/session-provider';
 import { cn } from '@/lib/utils';
 
-import { navItemsFor } from './nav-items';
+import { isNavItemActive, navItemsFor } from './nav-items';
 
 type MainNavProps = {
   // Chamado ao clicar num link; o menu do celular usa para se fechar.
@@ -21,7 +21,7 @@ export function MainNav({ onNavigate }: MainNavProps) {
     <nav aria-label="Navegação principal">
       <ul className="flex flex-col gap-1">
         {navItemsFor(user.role).map(({ href, label, icon: Icon }) => {
-          const isActive = pathname === href;
+          const isActive = isNavItemActive(href, pathname);
 
           return (
             <li key={href}>

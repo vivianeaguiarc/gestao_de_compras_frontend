@@ -6,7 +6,7 @@ A API fica no repositório [gestao_de_compras_api](https://github.com/vivianeagu
 
 ## Situação do projeto
 
-Em desenvolvimento. Já existem o layout responsivo com navegação, o login, a troca obrigatória de senha no primeiro acesso, a proteção das telas, o logout, a gestão de usuários pelo Admin (cadastrar, desativar, reativar e redefinir senha) e os cadastros de produtos e de supermercados (buscar, cadastrar, editar, desativar, reativar e excluir). As telas de compras e relatórios ainda serão implementadas.
+Em desenvolvimento. Já existem o layout responsivo com navegação, o login, a troca obrigatória de senha no primeiro acesso, a proteção das telas, o logout, a gestão de usuários pelo Admin (cadastrar, desativar, reativar e redefinir senha) e os cadastros de produtos e de supermercados (buscar, cadastrar, editar, desativar, reativar e excluir). A tela de compras já lista por período (semana, mês ou datas escolhidas) e registra uma compra só com data, supermercado e total. Quem registrou a compra, e o Admin, pode editar data, supermercado e total da compra ativa, cancelar, reativar e excluir de vez a compra já cancelada; itens e pagamentos vêm a seguir. Os relatórios ainda serão implementados.
 
 ## Tecnologias
 
@@ -76,6 +76,7 @@ Para o navegador conseguir chamar a API, o `.env` da API precisa liberar esta or
 │   │   ├── auth/           # Formulários, sessão e logout
 │   │   ├── layout/         # Cabeçalho, navegação e estrutura das telas
 │   │   ├── products/       # Catálogo de produtos
+│   │   ├── purchases/      # Lista e registro de compras
 │   │   ├── supermarkets/   # Cadastro de supermercados
 │   │   ├── users/          # Gestão de usuários (Admin)
 │   │   └── ui/             # Componentes do shadcn/ui

@@ -22,6 +22,9 @@ type ConfirmDialogProps<T> = {
   confirmLabel: string;
   // Texto do botão enquanto a API não responde.
   pendingLabel: string;
+  // Botão que fecha sem fazer nada. Trocar quando a própria ação se chama
+  // "Cancelar" (por exemplo, cancelar uma compra), para não haver dois iguais.
+  dismissLabel?: string;
   destructive?: boolean;
   onConfirm: () => Promise<T>;
   // Chamada com a resposta da API, depois de o painel fechar.
@@ -37,6 +40,7 @@ export function ConfirmDialog<T>({
   description,
   confirmLabel,
   pendingLabel,
+  dismissLabel = 'Cancelar',
   destructive = false,
   onConfirm,
   onDone,
@@ -87,7 +91,7 @@ export function ConfirmDialog<T>({
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isSubmitting}>
-            Cancelar
+            {dismissLabel}
           </AlertDialogCancel>
           {/* Botão comum, e não AlertDialogAction, que fecharia o painel antes
               da resposta da API e esconderia um erro. */}
