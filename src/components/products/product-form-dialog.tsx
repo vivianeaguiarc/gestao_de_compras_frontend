@@ -34,6 +34,8 @@ type ProductFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSaved: (product: Product) => void;
+  // Para onde vai o foco ao fechar, quando o painel abre sobre outro.
+  onCloseAutoFocus?: () => void;
 };
 
 export function ProductFormDialog({
@@ -42,6 +44,7 @@ export function ProductFormDialog({
   open,
   onOpenChange,
   onSaved,
+  onCloseAutoFocus,
 }: ProductFormDialogProps) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<Field>>({});
   const [error, setError] = useState<string | null>(null);
@@ -116,7 +119,10 @@ export function ProductFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader>
           <DialogTitle>
             {product ? 'Editar produto' : 'Novo produto'}

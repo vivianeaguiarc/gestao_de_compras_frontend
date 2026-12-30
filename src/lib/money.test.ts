@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatMoney, parseMoneyInput, toMoneyInput } from './money';
+import {
+  formatMoney,
+  isWithinOneCent,
+  multiplyMoney,
+  parseMoneyInput,
+  subtractMoney,
+  sumMoney,
+  toMoneyInput,
+} from './money';
 
 describe('parseMoneyInput', () => {
   it.each([
@@ -47,5 +55,32 @@ describe('toMoneyInput', () => {
   it('troca o ponto pela vírgula, sem separar milhar', () => {
     expect(toMoneyInput('1234.50')).toBe('1234,50');
     expect(parseMoneyInput(toMoneyInput('1234.50'))).toBe('1234.50');
+  });
+});
+
+describe('contas com dinheiro', () => {
+  it('soma sem erro de ponto flutuante', () => {
+    expect(sumMoney(['0.10', '0.20'])).toBe('0.30');
+    expect(sumMoney([])).toBe('0.00');
+  });
+
+  it('subtrai, inclusive com resultado negativo', () => {
+    expect(subtractMoney('10.00', '0.01')).toBe('9.99');
+    expect(subtractMoney('1.00', '1.05')).toBe('-0.05');
+  });
+
+  it.each([
+    ['0.437', '32.90', '14.38'],
+    ['2', '5.49', '10.98'],
+    ['0.5', '0.01', '0.01'],
+    ['0.499', '0.01', '0.00'],
+  ])('%s × %s = %s', (quantity, price, expected) => {
+    expect(multiplyMoney(quantity, price)).toBe(expected);
+  });
+
+  it('tolera 1 centavo de diferença, mas não 2', () => {
+    expect(isWithinOneCent('14.37', '14.38')).toBe(true);
+    expect(isWithinOneCent('14.38', '14.37')).toBe(true);
+    expect(isWithinOneCent('14.36', '14.38')).toBe(false);
   });
 });

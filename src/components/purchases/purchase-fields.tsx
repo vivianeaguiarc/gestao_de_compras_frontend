@@ -132,10 +132,13 @@ export function PurchaseFields({
   );
 }
 
-// Separa o erro da API: por campo, quando ela aponta um dos três; senão, a
-// mensagem geral.
-export function errorsFromSave(err: unknown): {
-  errors: FieldErrors<PurchaseField>;
+// Separa o erro da API: por campo, quando ela aponta um dos informados; senão,
+// a mensagem geral.
+export function errorsFromSave<F extends string>(
+  err: unknown,
+  fields: readonly F[],
+): {
+  errors: FieldErrors<F>;
   formError: string | null;
 } {
   if (!(err instanceof ApiError)) {
@@ -144,7 +147,7 @@ export function errorsFromSave(err: unknown): {
       formError: 'Ocorreu um erro inesperado. Tente novamente.',
     };
   }
-  const errors = fieldErrorsFrom(err, PURCHASE_FIELDS);
+  const errors = fieldErrorsFrom(err, fields);
   return {
     errors,
     formError: Object.keys(errors).length === 0 ? err.message : null,
