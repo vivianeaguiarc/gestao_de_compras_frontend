@@ -1,4 +1,5 @@
 import { apiRequest } from './api-client';
+import type { UnitOfMeasure } from './products.service';
 
 export type PurchaseStatus = 'ACTIVE' | 'CANCELED';
 
@@ -36,12 +37,29 @@ export type PurchaseListFilters = {
   page?: number;
 };
 
-// O registro rápido: só o que a API exige (RN-007). Itens e pagamentos entram
-// na próxima entrega.
+// O que a API exige em toda compra (RN-007).
 export type PurchaseInput = {
   purchaseDate: string;
   supermarketId: string;
   totalAmount: string;
+};
+
+export type PurchaseItemInput = {
+  // null = item pendente, identificado só pela descrição da nota.
+  productId: string | null;
+  originalDescription: string | null;
+  quantity: string;
+  // Com produto, a API usa a unidade do catálogo.
+  unitOfMeasure: UnitOfMeasure;
+  unitPrice: string;
+  totalPrice: string;
+};
+
+// O registro: itens, desconto e acréscimo são opcionais.
+export type PurchaseCreateInput = PurchaseInput & {
+  discountAmount?: string;
+  additionAmount?: string;
+  items?: PurchaseItemInput[];
 };
 
 type PurchaseResponse = { purchase: PurchaseSummary };
@@ -59,11 +77,11 @@ export function listPurchases({
   return apiRequest<PurchasePage>(`/purchases?${query.toString()}`);
 }
 
-// A API devolve a compra completa; a lista só precisa do resumo dela.
+// Devolve a compra completa, com os avisos de divergência.
 export async function createPurchase(
-  input: PurchaseInput,
-): Promise<PurchaseSummary> {
-  const { purchase } = await apiRequest<PurchaseResponse>('/purchases', {
+  input: PurchaseCreateInput,
+): Promise<PurchaseDetail> {
+  const { purchase } = await apiRequest<PurchaseDetailResponse>('/purchases', {
     method: 'POST',
     body: input,
   });
@@ -106,13 +124,20 @@ export type PurchaseDetail = PurchaseSummary & {
     product: { id: string; name: string } | null;
     originalDescription: string | null;
     quantity: string;
-    unitOfMeasure: string;
+    unitOfMeasure: UnitOfMeasure;
     unitPrice: string;
     totalPrice: string;
   }[];
   payments: { id: string; method: PaymentMethod; amount: string }[];
   // Divergências nos totais: avisam, mas não impedem o registro (RN-019).
-  warnings: { code: string; message: string }[];
+  warnings: PurchaseWarning[];
+};
+
+export type PurchaseWarning = {
+  code: string;
+  message: string;
+  // Só na divergência de um item: qual deles.
+  position?: number;
 };
 
 // A edição envia a compra inteira: itens e pagamentos que faltarem são
@@ -121,14 +146,7 @@ export type PurchaseUpdateInput = PurchaseInput & {
   discountAmount: string;
   additionAmount: string;
   notes: string | null;
-  items: {
-    productId: string | null;
-    originalDescription: string | null;
-    quantity: string;
-    unitOfMeasure: string;
-    unitPrice: string;
-    totalPrice: string;
-  }[];
+  items: PurchaseItemInput[];
   payments: { method: PaymentMethod; amount: string }[];
 };
 

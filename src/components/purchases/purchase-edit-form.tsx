@@ -24,12 +24,14 @@ import {
 import { purchaseLabel } from './purchase-actions';
 import {
   errorsFromSave,
+  PURCHASE_FIELDS,
   PurchaseFields,
   sortSupermarkets,
   validatePurchase,
   type PurchaseField,
   type PurchaseValues,
 } from './purchase-fields';
+import { PurchaseWarnings } from './purchase-warnings';
 
 type Loaded = { purchase: PurchaseDetail; supermarkets: Supermarket[] };
 
@@ -109,7 +111,7 @@ export function PurchaseEditForm({ id }: { id: string }) {
       setValues(valuesOf(updated));
       setSaved(updated);
     } catch (err) {
-      const result = errorsFromSave(err);
+      const result = errorsFromSave(err, PURCHASE_FIELDS);
       setErrors(result.errors);
       setFormError(result.formError);
     } finally {
@@ -181,13 +183,7 @@ export function PurchaseEditForm({ id }: { id: string }) {
                 Ver compras
               </Link>
             </p>
-            {/* Divergência não impede salvar (RN-019), mas a pessoa precisa
-                saber. */}
-            {saved.warnings.map((warning) => (
-              <p key={warning.code} className="text-amber-800">
-                Atenção: {warning.message}
-              </p>
-            ))}
+            <PurchaseWarnings warnings={saved.warnings} />
           </div>
         )}
       </div>
